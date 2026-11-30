@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#101b3d">
+<title>Petualangan SPLDV — Gim Matematika</title>
+<style>
+:root{--navy:#101b3d;--blue:#244b9b;--cyan:#57d5e8;--yellow:#ffd45a;--green:#20a66a;--red:#e05252;--ink:#17213b;--paper:#f4f7ff}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif;background:var(--navy);color:white}
+body{min-height:100svh;display:flex;justify-content:center;align-items:center;padding:clamp(6px,1.4vw,18px)}
+button,input{font:inherit}button{cursor:pointer;touch-action:manipulation}
+#app{width:min(100%,1440px);min-height:min(96svh,900px);aspect-ratio:16/9;background:linear-gradient(145deg,#162653,#243e78);border:2px solid #5473b6;border-radius:24px;overflow:hidden;position:relative;box-shadow:0 20px 70px #0008;display:flex;flex-direction:column}
+.screen{display:none;flex:1;padding:clamp(16px,3vw,42px);overflow:auto}.screen.active{display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:.04em}.brand-mark{font-size:clamp(28px,4vw,48px)}
+h1{font-size:clamp(30px,5vw,66px);line-height:1.05;margin:12px 0}h2{font-size:clamp(24px,3vw,40px);margin:8px 0 16px}h3{font-size:clamp(19px,2vw,26px);margin:6px 0}
+p,li{font-size:clamp(15px,1.45vw,20px);line-height:1.5}.muted{color:#d2defb}.small{font-size:14px}
+.hero{margin:auto;width:min(900px,100%);text-align:center}.hero p{max-width:760px;margin:12px auto 26px}
+.panel{background:#ffffff12;border:1px solid #ffffff30;border-radius:20px;padding:clamp(16px,2.4vw,30px);backdrop-filter:blur(4px)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;text-align:left;margin:24px auto;max-width:760px}
+label{font-size:16px;font-weight:800;display:block;margin-bottom:7px}input{width:100%;padding:16px;border:2px solid #a9c1f6;border-radius:13px;font-size:18px;color:var(--ink);background:white;min-height:56px}
+.btn{border:0;border-radius:16px;padding:16px 24px;font-weight:900;font-size:clamp(16px,1.5vw,21px);background:var(--yellow);color:#29213a;box-shadow:0 5px 0 #b58a24;transition:transform .08s,box-shadow .08s;min-height:58px}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #b58a24}.btn.secondary{background:#d9e7ff;color:#18336d;box-shadow:0 5px 0 #91a9d1}.btn.green{background:#5be0a2;box-shadow:0 5px 0 #168052}.btn.ghost{background:#ffffff18;color:white;border:1px solid #ffffff55;box-shadow:none}
+.btn-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+.menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:850px;margin:25px auto;width:100%}
+.menu-btn{min-height:95px;text-align:left;display:flex;align-items:center;gap:15px;padding:18px;background:#fff;color:#18264d;border:0;border-radius:18px;font-size:clamp(17px,1.7vw,23px);font-weight:900;box-shadow:0 5px 0 #9db3dc}
+.menu-btn span{font-size:34px}
+.info-content{max-width:1050px;margin:0 auto;width:100%}.info-card{background:#fff;color:var(--ink);border-radius:16px;padding:18px 22px;margin:12px 0}.info-card p,.info-card li{font-size:17px}.formula{font-size:clamp(20px,2.5vw,30px);font-weight:900;color:#194a9c;background:#eaf2ff;padding:12px 16px;border-radius:12px;display:inline-block;margin:5px}
+.hud{display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr;gap:10px;margin-bottom:12px}.hudbox{background:#ffffff18;border:1px solid #ffffff30;border-radius:13px;padding:10px 14px;font-weight:800;min-width:0}.hudbox strong{display:block;font-size:clamp(17px,2vw,25px)}.progress{height:12px;background:#ffffff30;border-radius:20px;overflow:hidden;margin:8px 0 14px}.progress>div{height:100%;width:0;background:linear-gradient(90deg,#56e0b0,#ffda68);transition:width .3s}
+.arena{background:var(--paper);color:var(--ink);border-radius:20px;padding:clamp(14px,2vw,26px);flex:1;display:flex;flex-direction:column;min-height:0}
+.challenge-meta{display:flex;justify-content:space-between;gap:10px;align-items:center;color:#34518b;font-weight:900;font-size:14px;text-transform:uppercase;letter-spacing:.07em}
+.prompt{font-size:clamp(19px,2.3vw,30px);line-height:1.3;font-weight:900;margin:12px 0 16px}
+.workarea{display:grid;grid-template-columns:1fr 1fr;gap:18px;flex:1;align-items:stretch;min-height:180px}
+.tile-area,.target-area{background:#e8efff;border:2px dashed #8ca7df;border-radius:17px;padding:14px;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:12px;min-height:150px}
+.target-area{background:#e8fff3;border-color:#69c69b;flex-direction:column;align-items:center;text-align:center}
+.area-title{width:100%;text-align:center;font-size:14px;font-weight:900;color:#536a9a;text-transform:uppercase}
+.tile{user-select:none;-webkit-user-select:none;touch-action:none;min-width:100px;min-height:76px;padding:14px 18px;border-radius:15px;background:white;border:3px solid #c3d3f4;color:#183b7c;font-size:clamp(19px,2.1vw,28px);font-weight:950;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 #b5c7e8;cursor:grab}
+.tile.selected{outline:5px solid #ffc83d;transform:scale(1.04)}.tile.used{opacity:.35;pointer-events:none}.drop-hint{font-size:clamp(16px,1.5vw,20px);font-weight:800;color:#3c765c}
+.target-slot{border:3px dashed #70b995;background:white;border-radius:14px;min-width:min(220px,90%);min-height:70px;padding:12px;display:flex;align-items:center;justify-content:center;font-size:clamp(18px,2vw,25px);font-weight:900;color:#275d43}
+.feedback{min-height:42px;text-align:center;font-weight:900;font-size:clamp(16px,1.6vw,21px);padding:8px;color:#375080}.feedback.good{color:#13834f}.feedback.bad{color:#bf3434}
+.arena-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:8px}.arena-actions .btn{min-height:52px;padding:12px 20px}
+.dragging{opacity:.6;transform:scale(1.05)}
+.result-score{font-size:clamp(52px,8vw,100px);font-weight:1000;color:var(--yellow);line-height:1}
+.result-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:850px;margin:20px auto}.result-stat{background:#ffffff18;border:1px solid #ffffff35;padding:16px;border-radius:16px}.result-stat strong{font-size:clamp(25px,3vw,38px);display:block}
+#toast{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:#15264f;color:white;padding:10px 18px;border-radius:30px;display:none;z-index:5;font-weight:800}
+.footer{padding:8px 18px;text-align:center;color:#c3d2f4;font-size:12px;background:#0b1530}
+@media(max-width:700px){body{padding:0;align-items:stretch}#app{width:100%;min-height:100svh;aspect-ratio:auto;border-radius:0;border:0}.screen{padding:18px 14px}.form-grid{grid-template-columns:1fr}.menu-grid{grid-template-columns:1fr}.hud{grid-template-columns:1fr 1fr}.workarea{grid-template-columns:1fr;gap:10px}.tile-area,.target-area{min-height:125px}.arena{padding:13px}.arena-actions{flex-wrap:wrap}.arena-actions .btn{flex:1}.result-grid{grid-template-columns:1fr 1fr}.footer{font-size:11px}}
+@media(orientation:landscape) and (max-height:560px){#app{min-height:96svh}.screen{padding:12px 20px}.prompt{margin:6px 0 8px}.tile-area,.target-area{min-height:110px}.tile{min-height:60px}.arena{padding:12px}.hud{margin-bottom:6px}.progress{margin:4px 0 8px}}
+</style>
+</head>
+<body>
+<div id="app">
+<div id="toast" role="status"></div>
+<section id="login" class="screen active">
+ <div class="hero">
+  <div class="brand" style="justify-content:center"><span class="brand-mark">🧭</span><span>PETUALANGAN MATEMATIKA</span></div>
+  <h1>OPERASI<br><span style="color:var(--yellow)">SPLDV!</span></h1>
+  <p>Siap menjadi detektif angka? Pecahkan tantangan dengan menggeser dan mencocokkan objek, bukan sekadar memilih jawaban.</p>
+  <div class="panel">
+   <h2>Siapa nama petualang hari ini?</h2>
+   <div class="form-grid">
+    <div><label for="studentName">Nama Lengkap Siswa</label><input id="studentName" autocomplete="name" placeholder="Tulis nama lengkap"></div>
+    <div><label for="studentClass">Kelas / No. Absen</label><input id="studentClass" placeholder="Contoh: X-E / 12"></div>
+   </div>
+   <button class="btn" id="loginBtn">MASUK KE GAME 🚀</button>
+   <p class="small muted">Gunakan sentuhan layar atau mouse. Bisa juga dimainkan dengan tap pada objek lalu tap area tujuan.</p>
+  </div>
+ </div>
+</section>
+
+<section id="menu" class="screen">
+ <div class="brand"><span class="brand-mark">🧭</span><span>PETUALANGAN SPLDV</span><button class="btn ghost" id="audioBtn" style="margin-left:auto;min-height:44px;padding:8px 14px">🔊 Suara: ON</button></div>
+ <div class="hero">
+  <h1 style="font-size:clamp(30px,4vw,54px)">Selamat datang, <span id="welcomeName" style="color:var(--yellow)">Petualang</span>!</h1>
+  <p>Siapkan strategi, susun model matematika, dan tuntaskan 10 ronde tantangan.</p>
+  <div class="menu-grid">
+   <button class="menu-btn" id="startBtn"><span>🎮</span> Mulai Bermain</button>
+   <button class="menu-btn" data-page="intro"><span>🎯</span> Pendahuluan & CP–TP</button>
+   <button class="menu-btn" data-page="guide"><span>🕹️</span> Petunjuk Permainan</button>
+   <button class="menu-btn" data-page="material"><span>📘</span> Materi Pembelajaran</button>
+   <button class="menu-btn" data-page="developer"><span>👩‍🏫</span> Info Pengembang</button>
+  </div>
+ </div>
+</section>
+
+<section id="info" class="screen">
+ <div class="info-content">
+  <div class="brand"><span class="brand-mark" id="infoIcon">📘</span><span id="infoTitle">INFORMASI</span></div>
+  <div id="infoBody"></div>
+  <div class="btn-row"><button class="btn secondary" id="backMenu">← Kembali ke Menu</button></div>
+ </div>
+</section>
+
+<section id="game" class="screen">
+ <div class="hud">
+  <div class="hudbox">🧑‍🚀 PEMAIN<strong id="hudName">-</strong></div>
+  <div class="hudbox">⭐ SKOR<strong id="hudScore">0</strong></div>
+  <div class="hudbox">🏁 RONDE<strong id="hudRound">1 / 10</strong></div>
+  <div class="hudbox">🌟 BINTANG<strong id="hudStars">☆☆☆☆☆</strong></div>
+ </div>
+ <div class="progress"><div id="progressBar"></div></div>
+ <div class="arena">
+  <div class="challenge-meta"><span id="challengeType">MISI 01</span><span>Sentuh / Seret Objek</span></div>
+  <div class="prompt" id="prompt">Tantangan dimulai!</div>
+  <div class="workarea">
+   <div><div class="area-title">🧩 Objek yang tersedia</div><div class="tile-area" id="tileArea"></div></div>
+   <div><div class="area-title">🎯 Area tujuan</div><div class="target-area" id="targetArea"><div class="drop-hint">Letakkan objek di sini</div></div></div>
+  </div>
+  <div class="feedback" id="feedback" aria-live="polite">Pilih atau seret objek menuju area tujuan.</div>
+  <div class="arena-actions"><button class="btn ghost" id="quitBtn">⟵ Menu</button><button class="btn green" id="nextBtn" style="display:none">Ronde Berikutnya ➜</button></div>
+ </div>
+</section>
+
+<section id="result" class="screen">
+ <div class="hero">
+  <div style="font-size:clamp(48px,8vw,90px)">🏆</div>
+  <h1>Petualangan Selesai!</h1>
+  <p id="resultGreeting">Kerja bagus!</p>
+  <div class="result-score" id="resultScore">0</div>
+  <div style="font-size:20px;font-weight:900">POIN AKHIR</div>
+  <div class="result-grid">
+   <div class="result-stat">✅ Benar<strong id="correctCount">0</strong></div>
+   <div class="result-stat">❌ Salah<strong id="wrongCount">0</strong></div>
+   <div class="result-stat">🎯 Akurasi<strong id="accuracy">0%</strong></div>
+  </div>
+  <div class="panel" style="max-width:780px;margin:auto">
+   <h2 id="resultMessage">Terus berlatih!</h2>
+   <p id="resultDetail">Hasil permainanmu ditampilkan di sini.</p>
+  </div>
+  <div class="btn-row"><button class="btn" id="retryBtn">🔁 Main Lagi</button><button class="btn secondary" id="resultMenuBtn">Kembali ke Menu</button></div>
+ </div>
+</section>
+<div class="footer">Matematika • Kelas X / Fase E • Sistem Persamaan Linear Dua Variabel</div>
+</div>
+<script>
+(() => {
+'use strict';
+const $=id=>document.getElementById(id);
+let player='',klass='',score=0,round=0,correct=0,wrong=0,answered=false,muted=false,selected=null,dragged=null,audioCtx=null;
+const rounds=[
+ {type:'MEMBENTUK MODEL',prompt:'Di kantin, 2 roti dan 1 susu berharga Rp13.000. 1 roti dan 1 susu berharga Rp8.000. Seret model persamaan yang sesuai ke area tujuan.',tiles:['2x + y = 13','x + y = 8','2x - y = 13'],answer:'2x + y = 13',target:'Persamaan pertama',hint:'Jumlah harga 2 roti (2x) ditambah 1 susu (y) adalah 13.'},
+ {type:'MENENTUKAN VARIABEL',prompt:'Untuk soal tiket, x menyatakan harga tiket dewasa dan y harga tiket anak. Cocokkan makna variabel x ke kotak tujuan.',tiles:['Harga tiket dewasa','Jumlah seluruh tiket','Harga tiket anak'],answer:'Harga tiket dewasa',target:'Arti x',hint:'Pada cerita, x sudah didefinisikan sebagai harga tiket dewasa.'},
+ {type:'MENCARI NILAI',prompt:'Pasangan nilai manakah yang memenuhi x + y = 7 dan x - y = 1? Seret pasangan yang tepat ke area solusi.',tiles:['(4, 3)','(3, 4)','(5, 2)'],answer:'(4, 3)',target:'Pasangan (x, y)',hint:'Jumlah 4 + 3 = 7 dan selisih 4 - 3 = 1.'},
+ {type:'SUBSTITUSI',prompt:'Diketahui x + y = 10 dan x = 6. Pilih nilai y dengan memindahkan kartu ke kotak hasil.',tiles:['4','6','16'],answer:'4',target:'Nilai y',hint:'Ganti x dengan 6: 6 + y = 10, jadi y = 4.'},
+ {type:'ELIMINASI',prompt:'Diketahui 2x + y = 11 dan x + y = 7. Untuk menghilangkan y, operasi apa yang tepat? Seret operasi ke area tujuan.',tiles:['Kurangkan persamaan kedua dari pertama','Jumlahkan kedua persamaan','Kalikan keduanya dengan 2'],answer:'Kurangkan persamaan kedua dari pertama',target:'Operasi eliminasi',hint:'Koefisien y sama-sama 1, sehingga pengurangan menghilangkan y.'},
+ {type:'SOLUSI CERITA',prompt:'2 pensil dan 1 buku berharga Rp11.000. 1 pensil dan 1 buku Rp8.000. Berapa harga 1 pensil? (x = pensil, y = buku).',tiles:['Rp3.000','Rp5.000','Rp8.000'],answer:'Rp3.000',target:'Harga 1 pensil',hint:'Kurangi persamaan 2x + y = 11 dan x + y = 8, diperoleh x = 3.'},
+ {type:'MEMERIKSA SOLUSI',prompt:'Apakah (x, y) = (2, 3) memenuhi 2x + y = 7? Pindahkan keputusan ke zona yang benar.',tiles:['Memenuhi','Tidak memenuhi'],answer:'Memenuhi',target:'Pemeriksaan',hint:'2(2) + 3 = 7, sehingga persamaan terpenuhi.'},
+ {type:'PERTIDAKSAMAAN',prompt:'Harga satu paket data x ribu rupiah. Uang tersedia paling banyak 50 ribu. Pilih model batas anggaran yang tepat.',tiles:['x ≤ 50','x ≥ 50','x = 50'],answer:'x ≤ 50',target:'Model batas anggaran',hint:'“Paling banyak” berarti kurang dari atau sama dengan.'},
+ {type:'DAERAH PENYELESAIAN',prompt:'Untuk x ≥ 0 dan y ≥ 0, di bagian mana titik penyelesaian berada pada bidang koordinat?',tiles:['Kuadran I (termasuk sumbu positif)','Kuadran III','Di bawah sumbu x saja'],answer:'Kuadran I (termasuk sumbu positif)',target:'Daerah solusi',hint:'Nilai x dan y tidak negatif, sehingga berada di kuadran I atau pada sumbu positif.'},
+ {type:'APLIKASI SPLDV',prompt:'Jumlah dua bilangan 12 dan selisihnya 4. Seret pasangan (bilangan pertama, bilangan kedua) yang benar.',tiles:['(8, 4)','(6, 6)','(9, 3)'],answer:'(8, 4)',target:'Pasangan bilangan',hint:'8 + 4 = 12 dan 8 - 4 = 4.'}
+];
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active')}
+function tone(freq=500,dur=.12,type='sine'){if(muted)return;try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(.0001,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.12,audioCtx.currentTime+.015);g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+dur);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+dur)}catch(e){}}
+function chime(){tone(660,.12);setTimeout(()=>tone(880,.18),110);setTimeout(()=>tone(1100,.22),230)}
+function toast(msg){$('toast').textContent=msg;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',1800)}
+$('loginBtn').addEventListener('click',()=>{const n=$('studentName').value.trim(),c=$('studentClass').value.trim();if(!n||!c){toast('Isi nama dan kelas / nomor absen dahulu.');tone(180,.15,'square');return}player=n;klass=c;$('welcomeName').textContent=player;show('menu');tone(620,.12)});
+$('audioBtn').addEventListener('click',()=>{muted=!muted;$('audioBtn').textContent=muted?'🔇 Suara: OFF':'🔊 Suara: ON';if(!muted)tone(600,.1)});
+const info={
+ intro:['🎯','PENDAHULUAN & CP–TP',`<div class="info-card"><h3>Capaian Pembelajaran (CP)</h3><p>Peserta didik dapat menyelesaikan masalah yang berkaitan dengan sistem persamaan linear dua variabel.</p></div><div class="info-card"><h3>Tujuan Pembelajaran (TP)</h3><ol><li><b>3.1</b> Memodelkan masalah ke dalam sistem persamaan linear dan menyelesaikannya.</li><li><b>3.2</b> Memodelkan masalah ke dalam sistem pertidaksamaan linear dan menyelesaikannya.</li></ol></div><div class="info-card"><h3>Topik</h3><p>Sistem Persamaan Linear Dua Variabel (SPLDV), dengan penguatan model pertidaksamaan linear.</p></div>`],
+ guide:['🕹️','PETUNJUK PERMAINAN',`<div class="info-card"><h3>Cara bermain</h3><p>👆 <b>Sentuh/tap</b> sebuah kartu, lalu sentuh kotak tujuan; atau <b>seret</b> kartu menggunakan jari atau mouse ke area tujuan. Jika benar, skor bertambah dan kamu dapat lanjut ke ronde berikutnya.</p><p>⭐ Selesaikan 10 ronde; jawaban salah akan dihitung dan kamu bisa mencoba lagi pada ronde yang sama.</p><p>🔊 Suara dapat dimatikan dari tombol pengaturan audio di menu.</p></div>`],
+ material:['📘','MATERI PEMBELAJARAN',`<div class="info-card"><h3>1. Pengertian SPLDV</h3><p>SPLDV adalah dua persamaan linear yang memiliki dua variabel, biasanya x dan y. Bentuk umum:</p><div class="formula">a₁x + b₁y = c₁</div><div class="formula">a₂x + b₂y = c₂</div><p>Solusi SPLDV adalah pasangan (x, y) yang memenuhi kedua persamaan sekaligus.</p></div><div class="info-card"><h3>2. Memodelkan masalah</h3><p>Tentukan variabel, tulis informasi yang diketahui, lalu ubah hubungan dalam cerita menjadi dua persamaan. Contoh: 2 roti dan 1 susu seharga 13 ribu, sedangkan 1 roti dan 1 susu seharga 8 ribu.</p><div class="formula">2x + y = 13</div><div class="formula">x + y = 8</div></div><div class="info-card"><h3>3. Metode penyelesaian</h3><ul><li><b>Substitusi:</b> nyatakan satu variabel dalam variabel lain, lalu gantikan ke persamaan kedua.</li><li><b>Eliminasi:</b> jumlahkan atau kurangkan persamaan untuk menghilangkan salah satu variabel.</li><li><b>Grafik:</b> gambar kedua garis; titik potongnya merupakan solusi.</li></ul></div><div class="info-card"><h3>4. Pertidaksamaan linear</h3><p>Tanda yang digunakan: kurang dari (&lt;), lebih dari (&gt;), kurang dari atau sama dengan (≤), dan lebih dari atau sama dengan (≥). Frasa “paling banyak” berarti ≤, sedangkan “paling sedikit” berarti ≥.</p><p>Jika x ≥ 0 dan y ≥ 0, daerah penyelesaian berada di kuadran I atau pada sumbu positif.</p></div><div class="info-card"><h3>5. Tips</h3><p>Periksa kembali pasangan solusi dengan memasukkannya ke kedua persamaan. Jangan lupa menuliskan satuan jika soal berkaitan dengan harga atau jumlah barang.</p></div>`],
+ developer:['👩‍🏫','INFO PENGEMBANG',`<div class="info-card"><h3>NURFATMIANTI, S.Pd, Gr.</h3><p><b>Instansi:</b> SMAN 15 BONE</p><p><b>Peran:</b> Guru / Pengembang Media Pembelajaran</p><p><b>Mata Pelajaran:</b> Matematika — Kelas X / Fase E</p><p>Media gim edukasi interaktif untuk mendukung pembelajaran aktif, menyenangkan, dan berpusat pada peserta didik.</p></div>`]
+};
+document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>{const d=info[b.dataset.page];$('infoIcon').textContent=d[0];$('infoTitle').textContent=d[1];$('infoBody').innerHTML=d[2];show('info')}));
+$('backMenu').addEventListener('click',()=>show('menu'));
+$('startBtn').addEventListener('click',startGame);$('retryBtn').addEventListener('click',startGame);$('resultMenuBtn').addEventListener('click',()=>show('menu'));$('quitBtn').addEventListener('click',()=>show('menu'));
+function startGame(){score=0;round=0;correct=0;wrong=0;show('game');renderRound()}
+function renderRound(){
+ answered=false;selected=null;const q=rounds[round];
+ $('hudName').textContent=player;$('hudScore').textContent=score;$('hudRound').textContent=(round+1)+' / '+rounds.length;$('hudStars').textContent='★'.repeat(Math.floor(correct/2))+'☆'.repeat(5-Math.floor(correct/2));$('progressBar').style.width=(round/rounds.length*100)+'%';
+ $('challengeType').textContent='MISI '+String(round+1).padStart(2,'0')+' • '+q.type;$('prompt').textContent=q.prompt;$('feedback').textContent='Pilih atau seret objek menuju area tujuan.';$('feedback').className='feedback';$('nextBtn').style.display='none';
+ $('tileArea').innerHTML='';q.tiles.forEach((t,i)=>{const el=document.createElement('div');el.className='tile';el.textContent=t;el.draggable=true;el.dataset.value=t;el.setAttribute('role','button');el.setAttribute('tabindex','0');el.setAttribute('aria-label','Objek '+t);el.addEventListener('click',()=>choose(el));el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(el)}});el.addEventListener('pointerdown',e=>{if(answered)return;dragged=el;el.classList.add('dragging')});el.addEventListener('pointerup',()=>el.classList.remove('dragging'));$('tileArea').appendChild(el)});
+ $('targetArea').innerHTML='<div class="drop-hint">🎯 '+q.target+'</div><div class="target-slot" id="slot">Letakkan di sini</div>';
+ const target=$('targetArea');target.ondragover=e=>e.preventDefault();target.ondrop=e=>{e.preventDefault();if(dragged){submit(dragged);dragged=null}};target.onclick=()=>{if(selected)submit(selected)};
+}
+function choose(el){if(answered||el.classList.contains('used'))return;document.querySelectorAll('.tile').forEach(t=>t.classList.remove('selected'));selected=el;el.classList.add('selected');$('feedback').textContent='Sekarang sentuh area tujuan untuk meletakkan objek.';tone(420,.07)}
+function submit(el){if(answered||!el||el.classList.contains('used'))return;const q=rounds[round];if(el.dataset.value===q.answer){answered=true;correct++;score+=100;$('hudScore').textContent=score;$('hudStars').textContent='★'.repeat(Math.min(5,Math.ceil(correct/2)))+'☆'.repeat(5-Math.min(5,Math.ceil(correct/2)));$('feedback').textContent='BENAR! Hebat, kamu berhasil! +100 poin ⭐';$('feedback').className='feedback good';$('slot').textContent=el.textContent;$('slot').style.border='3px solid #20a66a';$('slot').style.background='#d8ffea';el.classList.add('used');$('nextBtn').style.display='inline-block';$('nextBtn').textContent=round===rounds.length-1?'Lihat Hasil 🏆':'Ronde Berikutnya ➜';chime()}else{wrong++;$('feedback').textContent='Belum tepat. Coba lagi! Petunjuk: '+q.hint;$('feedback').className='feedback bad';tone(160,.22,'square');el.classList.remove('selected');selected=null;}}
+$('nextBtn').addEventListener('click',()=>{if(!answered)return;round++;if(round>=rounds.length){finish();return}renderRound()});
+function finish(){ $('progressBar').style.width='100%';$('resultGreeting').textContent='Terima kasih sudah bermain, '+player+' ('+klass+').';$('resultScore').textContent=score;$('correctCount').textContent=correct;$('wrongCount').textContent=wrong;$('accuracy').textContent=Math.round(correct/rounds.length*100)+'%';$('resultMessage').textContent=correct>=9?'Luar biasa! Kamu jago SPLDV!':correct>=7?'Bagus! Terus tingkatkan kemampuanmu.':correct>=5?'Usaha yang baik! Ayo pelajari kembali materi.':'Tetap semangat! Latihan membuatmu semakin mahir.';$('resultDetail').textContent='Dari 10 soal, kamu menjawab '+correct+' benar dan '+wrong+' salah. '+(wrong===5?'Contoh hasil: 5 salah dari 10 soal. ':'')+'Skor dihitung dari 100 poin untuk setiap jawaban benar.';show('result');chime()}
+})();
+</script>
+</body>
+</html>
